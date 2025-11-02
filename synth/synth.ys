@@ -1,10 +1,22 @@
-# synth/synth.ys
+# Read design
 read_verilog ../rtl/tcam16x32.v
-hierarchy -top tcam16x32
-proc; opt
-flatten      # optional, keep if you want flat netlist for small designs
-synth -top tcam16x32 -flatten
-opt
-write_verilog ../synth/tcam_synth.v
-write_json ../synth/tcam_synth.json
+
+# Set top module
+hierarchy -check -top tcam16x32
+
+# Generic synthesis
+synth -top tcam16x32
+
+# Load Skywater cell timing library
+read_liberty -lib /usr/local/share/pdk/sky130A/libs.ref/sky130_fd_sc_hdll/lib/sky130_fd_sc_hdll__tt_025C_1v80.lib
+# Map flip-flops to Sky130 cells
+dfflibmap -liberty /usr/local/share/pdk/sky130A/libs.ref/sky130_fd_sc_hdll/lib/sky130_fd_sc_hdll__tt_025C_1v80.lib
+
+# Map logic to Sky130 cells using ABC
+abc -liberty /usr/local/share/pdk/sky130A/libs.ref/sky130_fd_sc_hdll/lib/sky130_fd_sc_hdll__tt_025C_1v80.lib
+
+# Write reports
+stat -liberty /usr/local/share/pdk/sky130A/libs.ref/sky130_fd_sc_hdll/lib/sky130_fd_sc_hdll__tt_025C_1v80.lib
+write_verilog -noattr tcam_synth.v
+write_json tcam_synth.json
 
